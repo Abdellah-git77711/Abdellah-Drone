@@ -1,0 +1,181 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* Loading */
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #87CEEB 0%, #4a8a5c 100%);
+  z-index: 100;
+  color: white;
+  font-size: 18px;
+  gap: 20px;
+  transition: opacity 0.5s;
+}
+#loading.hidden { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 50px; height: 50px;
+  border: 4px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* HUD */
+#hud {
+  position: fixed;
+  top: env(safe-area-inset-top, 10px);
+  left: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  z-index: 10;
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+.hud-item {
+  background: rgba(0, 0, 0, 0.5);
+  padding: 6px 10px;
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+#recdot {
+  background: rgba(200, 20, 20, 0.85);
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: #fff;
+  animation: pulse 1s infinite;
+  margin-left: auto;
+}
+#recdot.hidden { display: none; }
+@keyframes pulse { 50% { opacity: 0.5; } }
+
+/* Controls */
+#controls {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.joystick-wrap {
+  position: absolute;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+#leftWrap { left: 20px; }
+#rightWrap { right: 20px; }
+
+.joystick-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.75);
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+  letter-spacing: 0.5px;
+  transition: opacity 0.5s;
+}
+
+.joystick {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.08) 70%);
+  border: 2px solid rgba(255,255,255,0.35);
+  touch-action: none;
+  pointer-events: auto;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.stick-knob {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #bbb 70%, #888 100%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5), inset 0 -2px 4px rgba(0,0,0,0.2);
+  transition: transform 0.05s linear;
+}
+
+#buttons {
+  position: absolute;
+  right: 20px;
+  bottom: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.4);
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  touch-action: manipulation;
+  backdrop-filter: blur(6px);
+  transition: transform 0.1s, background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn:active { transform: scale(0.92); background: rgba(255,255,255,0.2); }
+.btn.recording {
+  background: rgba(200, 20, 20, 0.85);
+  border-color: #fff;
+  animation: pulse 1s infinite;
+}
+
+@media (max-width: 420px) {
+  .joystick { width: 120px; height: 120px; }
+  .stick-knob { width: 50px; height: 50px; }
+  #buttons { bottom: 180px; }
+  .btn { width: 48px; height: 48px; font-size: 18px; }
+}

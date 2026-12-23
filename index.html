@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Drone Forest</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "cannon-es": "https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Loading Drone Forest…</p>
+</div>
+
+<canvas id="game-canvas"></canvas>
+
+<div id="hud">
+  <div class="hud-item" id="modeIndicator">👁 3rd Person</div>
+  <div class="hud-item" id="altIndicator">ALT 0 m</div>
+  <div class="hud-item" id="spdIndicator">SPD 0</div>
+  <div id="recdot" class="hidden">● REC</div>
+</div>
+
+<div id="controls">
+  <div class="joystick-wrap" id="leftWrap">
+    <div class="joystick" id="leftStick">
+      <div class="stick-knob"></div>
+    </div>
+    <span class="joystick-label">PITCH / ROLL</span>
+  </div>
+
+  <div class="joystick-wrap" id="rightWrap">
+    <div class="joystick" id="rightStick">
+      <div class="stick-knob"></div>
+    </div>
+    <span class="joystick-label">ALT / YAW</span>
+  </div>
+
+  <div id="buttons">
+    <button class="btn" id="btnView" title="Camera">👁</button>
+    <button class="btn" id="btnRecord" title="Record">⏺</button>
+    <button class="btn" id="btnReset" title="Reset">↺</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
