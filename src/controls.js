@@ -31,7 +31,7 @@ export class Joystick {
     this.centerY = rect.top + rect.height / 2;
     this.maxRadius = rect.width * 0.35;
 
-    try { this.el.setPointerCapture(e.pointerId); } catch (_) {}
+    try { this.el.setPointerCapture(e.pointerId); } catch (_) { }
     this._update(e.clientX, e.clientY);
   }
 
@@ -70,7 +70,7 @@ export class KeyboardInput {
     this.keys = new Set();
     window.addEventListener('keydown', (e) => {
       this.keys.add(e.code);
-      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
     });
@@ -81,12 +81,16 @@ export class KeyboardInput {
   getVector(keys) {
     let x = 0, y = 0;
     for (const k of keys) {
+      if (!this.keys.has(k)) continue;
       if (k === 'KeyA' || k === 'ArrowLeft') x -= 1;
       if (k === 'KeyD' || k === 'ArrowRight') x += 1;
       if (k === 'KeyW' || k === 'ArrowUp') y -= 1;
       if (k === 'KeyS' || k === 'ArrowDown') y += 1;
     }
-    return { x, y };
+    return {
+      x: Math.max(-1, Math.min(1, x)),
+      y: Math.max(-1, Math.min(1, y)),
+    };
   }
 }
 

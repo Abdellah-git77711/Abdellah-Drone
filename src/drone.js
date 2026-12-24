@@ -4,11 +4,11 @@ import * as CANNON from 'cannon-es';
 const DRONE_MASS = 1.0;
 const DRONE_RADIUS = 0.55;
 const GRAVITY = 9.82;
-const HOVER_FORCE = DRONE_MASS * GRAVITY * 1.02;
-const THRUST_RANGE = HOVER_FORCE * 0.8;
-const PITCH_RATE = 2.4;
-const YAW_RATE = 2.0;
-const ROLL_RATE = 2.4;
+const HOVER_FORCE = DRONE_MASS * GRAVITY;
+const VERTICAL_ACCEL = 9.5;
+const MOVE_SPEED = 14.0;
+const YAW_SPEED = 2.2;
+const MAX_TILT = 0.35; // راديان (~20 درجة) للإمالة المريحة
 const WORLD_BOUND = 95;
 
 export function createDrone(scene, physicsWorld) {
@@ -85,10 +85,14 @@ export function createDrone(scene, physicsWorld) {
     mass: DRONE_MASS,
     shape,
     position: new CANNON.Vec3(0, 25, 0),
-    linearDamping: 0.15,
-    angularDamping: 0.85,
+    linearDamping: 0.35,
+    angularDamping: 0.9,
   });
   physicsWorld.addBody(body);
+
+  let yawAngle = 0;
+  let visualPitch = 0;
+  let visualRoll = 0;
 
   return {
     group,
@@ -97,6 +101,9 @@ export function createDrone(scene, physicsWorld) {
     bodyMesh,
 
     reset() {
+      yawAngle = 0;
+      visualPitch = 0;
+      visualRoll = 0;
       body.position.set(0, 25, 0);
       body.velocity.set(0, 0, 0);
       body.angularVelocity.set(0, 0, 0);
@@ -104,27 +111,53 @@ export function createDrone(scene, physicsWorld) {
     },
 
     // inputs: { pitch, yaw, roll, throttle } each in [-1, 1]
-    // groundHeightFn: function(x, z) -> number
-    // returns collision info
     update(inputs, groundHeightFn, dt) {
-      // Rotation from stick inputs
-      body.angularVelocity.set(
-        inputs.pitch * PITCH_RATE,
-        -inputs.yaw * YAW_RATE,
-        -inputs.roll * ROLL_RATE
-      );
+      // دوران مستقر حول المحور الرأسي (Yaw)
+      yawAngle += -inputs.yaw * YAW_SPEED * dt;
 
-      // Thrust along drone's local up
-      const thrustMag = HOVER_FORCE + inputs.throttle * THRUST_RANGE;
-      const thrustVec = new CANNON.Vec3(0, 1, 0);
-      body.quaternion.vmult(thrustVec, thrustVec);
-      thrustVec.scale(thrustMag, thrustVec);
-      body.applyForce(thrustVec, body.position);
+      // اتجاه الأمام واليمين للطائرة على المستوى الأفقي
+      const forwardX = -Math.sin(yawAngle);
+      const forwardZ = -Math.cos(yawAngle);
+      const rightX = Math.cos(yawAngle);
+      const rightZ = -Math.sin(yawAngle);
 
-      // Spin rotors visually
-      for (const r of rotors) r.rotation.y += dt * (30 + Math.abs(inputs.throttle) * 20);
+      // pitch السالب يعني للأمام (حسب تعليق main.js)
+      const moveForward = -inputs.pitch;
+      const moveRight = inputs.roll;
 
-      // Clamp to world bounds
+      const targetVx = (forwardX * moveForward + rightX * moveRight) * MOVE_SPEED;
+      const targetVz = (forwardZ * moveForward + rightZ * moveRight) * MOVE_SPEED;
+
+      // توجيه السرعة الأفقية بسلاسة نحو الهدف
+      const blend = Math.min(1, dt * 6);
+      body.velocity.x += (targetVx - body.velocity.x) * blend;
+      body.velocity.z += (targetVz - body.velocity.z) * blend;
+
+      // تحكم عمودي مستقل (صعود/هبوط + تحويم ثابت عند ترك العصا)
+      const verticalForce =
+        HOVER_FORCE +
+        inputs.throttle * VERTICAL_ACCEL * DRONE_MASS -
+        body.velocity.y * DRONE_MASS * 2.2;
+
+      body.applyForce(new CANNON.Vec3(0, verticalForce, 0), body.position);
+      body.angularVelocity.set(0, 0, 0);
+
+      // إمالة بصرية وفيزيائية ناعمة ومحدودة لمنع الانقلاب
+      const targetPitch = inputs.pitch * MAX_TILT;
+      const targetRoll = -inputs.roll * MAX_TILT;
+      visualPitch += (targetPitch - visualPitch) * Math.min(1, dt * 10);
+      visualRoll += (targetRoll - visualRoll) * Math.min(1, dt * 10);
+
+      const euler = new THREE.Euler(visualPitch, yawAngle, visualRoll, 'YXZ');
+      const q = new THREE.Quaternion().setFromEuler(euler);
+      body.quaternion.set(q.x, q.y, q.z, q.w);
+
+      // دوران المراوح بصرياً
+      for (const r of rotors) {
+        r.rotation.y += dt * (30 + Math.abs(inputs.throttle) * 20);
+      }
+
+      // حصر الطائرة داخل حدود العالم
       body.position.x = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, body.position.x));
       body.position.z = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, body.position.z));
     },
